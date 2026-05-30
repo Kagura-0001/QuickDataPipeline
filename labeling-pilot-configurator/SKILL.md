@@ -59,13 +59,13 @@ Rules:
 - Local model discovery, such as scanning `~/models`, may only produce a candidate list for the user.
 - Do not turn "the only local model", "the largest model", "the newest model", or "a likely compatible model" into a default.
 - If no model is confirmed, keep `MODEL` or per-stage model variables unset and guarded by shell checks.
-- Do not write discovered model paths into `runtime/.env.pilot`, runtime YAML, or run scripts without explicit confirmation.
+- Do not write discovered model paths into runtime YAML or run scripts without explicit confirmation.
 - Do not choose GPU count, TP, DP, max context, batch limits, or multimodal limits without either user input or a clearly documented dry-run placeholder.
 - Before generating final runnable pilot files, summarize unresolved decisions and ask the user when any model or hardware value is still unknown.
 
 Allowed without confirmation:
 
-- Create `project.toml`, `env/setup_env.sh`, `env/activate_env.sh`, placeholder `runtime/.env.pilot`, placeholder runtime YAML, and validation scripts.
+- Create `project.toml`, `env/setup_env.sh`, `env/activate_env.sh`, placeholder `runtime/runtime_pilot.yaml`, runtime-export helper, and validation scripts.
 - Inspect Python, `uv`, CUDA/GPU visibility, EvalSwift++ imports, workflow files, and local model directories.
 
 Not allowed without confirmation:
@@ -99,7 +99,7 @@ Not allowed without confirmation:
 4. Configure model and runtime:
    - model path or HF id per stage
    - `model_type`, `use_hf`, `load_args`, adapters
-   - `NPROC_PER_NODE`, `NNODES`, TP, derived DP
+   - launcher/platform parallelism variables, TP, derived DP
    - vLLM capacity group: `max_model_len`, `gpu_memory_utilization`, `max_num_seqs`, `max_num_batched_tokens`, `write_batch_size`
    - multimodal limits and processor cache
    - generation limits
@@ -109,8 +109,8 @@ Not allowed without confirmation:
    - `env/setup_env.sh`
    - `env/activate_env.sh`
    - `env/env_report.txt` after setup if run
-   - `runtime/.env.pilot`
-   - runtime YAML/config files as needed
+   - `runtime/runtime_pilot.yaml` as the single user-edited runtime config
+   - runtime export helper that converts YAML plus launcher/platform env into process env
    - `run_pilot.sh`
    - quick output checker if useful
 
@@ -126,7 +126,11 @@ Not allowed without confirmation:
 
 - This skill may ask interactive questions because it is the runtime configuration stage.
 - Keep environment identity and dependency policy in project-root `project.toml`.
-- Keep model/runtime values in `.env.pilot` or runtime YAML; avoid scattering hard-coded values across scripts.
+- Keep all user-edited model/runtime values in `runtime/runtime_pilot.yaml`; do not split runtime configuration across `.env`, shell exports, and YAML.
+- Do not create `.env.pilot` for runtime parameters. A `.env` file is allowed only for local secrets or machine-specific paths that are explicitly not part of the reproducible runtime config.
+- Shell helpers should read `runtime/runtime_pilot.yaml` through a small export helper, then run EvalSwift++.
+- Launcher/platform variables such as `NPROC_PER_NODE`, `NNODES`, `NODE_RANK`, `MASTER_ADDR`, and `MASTER_PORT` must be accepted from the environment. If the platform exposes Arnold variables, map `ARNOLD_WORKER_GPU` to `NPROC_PER_NODE`, `ARNOLD_WORKER_NUM` to `NNODES`, `ARNOLD_ID` to `NODE_RANK`, `ARNOLD_WORKER_0_HOST` to `MASTER_ADDR`, and the first `ARNOLD_WORKER_0_PORT` value to `MASTER_PORT`.
+- Runtime YAML may contain local fallback values for launcher variables, but generated instructions should not ask the user to manually export platform-injected values.
 - Shell helpers must derive `VENV_DIR` as `$HOME/.venv/<project>-evalswiftpp` unless the user provides a valid `$HOME/.venv/...` override.
 - If values are still unknown, keep shell checks such as `: "${MODEL:?set MODEL}"`.
 - User confirmation is required before replacing model placeholders with concrete local paths.

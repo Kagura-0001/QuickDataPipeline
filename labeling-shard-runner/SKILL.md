@@ -15,6 +15,7 @@ If no successful pilot result exists, stop and hand back to `$labeling-pilot-con
 - Map shards to available machines or local jobs.
 - Generate one-click run scripts, merge scripts, resume scripts, and progress checks.
 - Reuse pilot-confirmed model and runtime parameters.
+- Reuse the pilot's single runtime config; do not fork model/vLLM settings into separate shard env files.
 - Do not redesign prompts or task semantics unless the pilot revealed a blocking issue.
 
 ## Default Strategy
@@ -33,7 +34,7 @@ Only use multi-node torchrun when the user explicitly asks or the model cannot f
 1. Read validated project state:
    - `label.md`
    - workflow code
-   - pilot env/config
+   - pilot runtime config, normally `runtime/runtime_pilot.yaml`
    - successful pilot output
    - input pool path and schema
 
@@ -69,7 +70,8 @@ Only use multi-node torchrun when the user explicitly asks or the model cannot f
 
 - Machine means any execution resource: a single host, multi-GPU host, container, or scheduler allocation.
 - A machine may have unknown GPU count. If unknown, generate detection code or require `GPU_COUNT`.
-- Per-machine jobs should use the pilot-confirmed vLLM parameter group, adjusted only for local GPU count.
+- Per-machine jobs should use the pilot-confirmed runtime config and export helper, adjusted only for shard input/output and launcher-provided parallelism.
+- Accept platform-injected `NPROC_PER_NODE`, `NNODES`, `NODE_RANK`, `MASTER_ADDR`, and `MASTER_PORT`; map Arnold-style variables when present instead of asking the user to export them manually.
 - For each job, compute or document `DP = NPROC_PER_NODE * NNODES / TP`.
 
 ## Reference Files
