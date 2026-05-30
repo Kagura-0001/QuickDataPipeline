@@ -1,0 +1,6 @@
+interface:
+  display_name: "Labeling Workflow Designer"
+  short_description: "Design EvalSwift++ vLLM labeling workflows"
+  default_prompt: "Use $labeling-workflow-designer to design a multi-stage EvalSwift++ vLLM data labeling workflow."
+policy:
+  allow_implicit_invocation: true

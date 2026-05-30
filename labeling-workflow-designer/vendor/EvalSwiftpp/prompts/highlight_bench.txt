@@ -1,0 +1,6 @@
+<video>
+<ASR>{asr_info}</ASR>
+<META>{meta_info}</META>
+This is a sequence of timestamps and frames, speech recognition information and some meta_info.
+The room type for live broadcast is {room_type}.
+Your task is to find the specific timestamps (start and end timestamps) where the highlighted events or moments occur.

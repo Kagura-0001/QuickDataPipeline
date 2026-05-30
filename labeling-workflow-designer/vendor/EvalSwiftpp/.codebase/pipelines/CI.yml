@@ -1,0 +1,30 @@
+name: CI
+trigger: change
+jobs:
+  lint:
+    image: hub.byted.org/codebase/ci_python_311
+    steps:
+    - uses: actions/setup-proxy
+
+    - name: install deps
+      commands:
+      - pip install uv
+      - uv sync --frozen --index-url https://bytedpypi.byted.org/simple/
+
+    - name: lint
+      commands:
+      - make lint
+
+  test:
+    image: hub.byted.org/codebase/ci_python_311
+    steps:
+    - uses: actions/setup-proxy
+
+    - name: install deps
+      commands:
+      - pip install uv
+      - uv sync --frozen --index-url https://bytedpypi.byted.org/simple/
+
+    - name: test
+      commands:
+      - make test
