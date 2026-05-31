@@ -18,8 +18,12 @@ data_pool:
 global_defaults:
   framework: evalswiftpp
   backend: vllm
-  evalswiftpp_root: vendor/EvalSwiftpp
-  output_root: outputs/${workflow_id}
+  evalswiftpp_root: labeling-workflow-designer/vendor/EvalSwiftpp
+  runtime_config: runtime/runtime.yaml
+  source_root: inputs/sources
+  part_root: inputs/parts
+  run_root: runs
+  output_root: output/${workflow_id}
   default_entrypoint: eval
 stages:
   - stage_id: s1_example
@@ -59,9 +63,10 @@ evalswiftpp:
     cache_key_fields:
       - string
 model:
-  path: string
+  path: string | null
+  hf_id: string | null
   model_type: string | null
-  use_hf: bool
+  use_hf: bool | null
   load_args: bool | null
   adapters: []
 prompt:
@@ -70,7 +75,7 @@ prompt:
 input:
   source_stage: null | string
   val_dataset: string | null
-  source_path: string | null
+  source_path: inputs/sources/example.jsonl | null
   schema: schemas/input.schema.json
   row_to_evalswiftpp:
     messages: string
@@ -80,7 +85,7 @@ input:
     label: string | null
     pp_meta: string | null
 output:
-  result_path: outputs/${workflow_id}/s1_example/results.jsonl
+  result_path: runs/pilot/s1_example/results.jsonl
   schema: schemas/s1_example.output.schema.json
   jsonl_columns:
     - response
@@ -89,7 +94,7 @@ output:
 runtime:
   parallelism:
     nproc_per_node: int | null
-    nnodes: int
+    nnodes: int | null
     global_world_size: int | null
     tensor_parallel_size: int
     data_parallel_size: int | null

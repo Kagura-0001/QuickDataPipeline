@@ -1,6 +1,6 @@
 interface:
   display_name: "Labeling Pilot Configurator"
-  short_description: "Configure EvalSwift++ pilots and venvs"
-  default_prompt: "Use $labeling-pilot-configurator to configure a real EvalSwift++ vLLM pilot run for this labeling workflow."
+  short_description: "Research and validate EvalSwift++ pilots"
+  default_prompt: "Use $labeling-pilot-configurator to validate the scaffold, research model inference settings, configure runtime, and run a real EvalSwift++ vLLM pilot."
 policy:
   allow_implicit_invocation: true

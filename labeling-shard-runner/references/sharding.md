@@ -1,12 +1,14 @@
-# Sharding Rules
+# Part Sharding Rules
 
 ## Manifest
 
 Use JSONL for easy append/filter:
 
 ```json
-{"shard_id":"0000","input":"shards/input_0000.jsonl","output":"outputs/full/shard_0000.jsonl","log":"logs/shard_0000.log","expected_count":12500,"machine":"node_a","status":"pending"}
+{"part_id":"part_00000","input":"inputs/parts/part_00000.jsonl","run_dir":"runs/part_00000","output":"runs/part_00000/final.jsonl","log":"runs/part_00000/logs/run.log","expected_count":20000,"machine":"node_a","status":"pending"}
 ```
+
+Write the manifest at `inputs/parts/manifest.jsonl`. Store part data files beside it under `inputs/parts/`.
 
 ## Count-Balanced Sharding
 
@@ -30,6 +32,7 @@ Prefer greedy bin packing by weight when weights are available.
 
 ## Output Safety
 
-- completed shard: output exists and record count matches expected count
-- failed shard: missing output, parse failures above threshold, or count mismatch
-- resume should run only failed/missing shards by default
+- completed part: output exists and record count matches expected count
+- failed part: missing output, parse failures above threshold, or count mismatch
+- resume should run only failed/missing parts by default
+- merge should read part outputs in manifest order and never delete per-part outputs

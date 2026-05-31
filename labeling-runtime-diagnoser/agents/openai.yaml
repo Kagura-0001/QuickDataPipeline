@@ -1,0 +1,6 @@
+interface:
+  display_name: "Labeling Runtime Diagnoser"
+  short_description: "Diagnose EvalSwift++ vLLM runtime issues"
+  default_prompt: "Use $labeling-runtime-diagnoser to diagnose this EvalSwift++/vLLM labeling run from its logs, timing, and GPU behavior."
+policy:
+  allow_implicit_invocation: true

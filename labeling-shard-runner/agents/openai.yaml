@@ -1,6 +1,6 @@
 interface:
   display_name: "Labeling Shard Runner"
-  short_description: "Shard and run large EvalSwift++ labeling jobs"
-  default_prompt: "Use $labeling-shard-runner to split this validated labeling workflow across machines and generate one-click run scripts."
+  short_description: "Prepare parts and resumable production runs"
+  default_prompt: "Use $labeling-shard-runner to split this validated labeling workflow into inputs/parts and generate resumable production run, progress, and merge scripts."
 policy:
   allow_implicit_invocation: true
